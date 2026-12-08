@@ -22,16 +22,24 @@ public final class ActiveFetchers<Model: PersistentModel> {
         }
     }
     
-    public init() {}
-    
+    /// - Parameter context: The context the fetchers fetch from. Defaults to the database
+    ///   monitor's container's `mainContext`. Document-based apps should pass the document's
+    ///   context (the one SwiftUI puts into the environment), which is a different context.
+    public init(context: ModelContext? = nil) {
+        self.context = context
+    }
+
+    private let context: ModelContext?
     private var fetchers: [FetchDescriptorKey<Model>: WeakBox<Fetcher<Model>>] = [:]
-    
+
     func fetcher(for fetchDescriptor: FetchDescriptor<Model>, databaseMonitor: DatabaseMonitor) -> Fetcher<Model> {
         let key = FetchDescriptorKey(fetchDescriptor)
         if let existing = fetchers[key]?.value {
             return existing
         }
-        let newFetcher = Fetcher(fetchDescriptor: fetchDescriptor, databaseMonitor: databaseMonitor)
+        let newFetcher = Fetcher(fetchDescriptor: fetchDescriptor,
+                                 databaseMonitor: databaseMonitor,
+                                 context: context)
         fetchers[key] = WeakBox(newFetcher)
         return newFetcher
     }

@@ -28,11 +28,14 @@ public final class Fetcher<Model: PersistentModel> {
     private let logger = Logger(subsystem: "Domain", category: "\(Fetcher.self)")
     public private(set) var results: [Model] = []
     
+    /// - Parameter context: The context to fetch from. Defaults to the database monitor's
+    ///   container's `mainContext` (see ``ActiveFetchers/init(context:)``).
     public init(fetchDescriptor: FetchDescriptor<Model> = FetchDescriptor<Model>(),
-                databaseMonitor: DatabaseMonitor) {
+                databaseMonitor: DatabaseMonitor,
+                context: ModelContext? = nil) {
         self.monitor = databaseMonitor
         self.fetchDescriptor = fetchDescriptor
-        self.context = databaseMonitor.mainContext
+        self.context = context ?? databaseMonitor.mainContext
         fetch()
         subscribe()
     }
